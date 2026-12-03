@@ -1,0 +1,15 @@
+FITPERSO — première version
+
+Contenu :
+- index.html : application
+- manifest.webmanifest + sw.js : installation PWA et cache hors ligne
+
+Pour l'utiliser sur iPhone :
+1. Publie ces fichiers sur un hébergement HTTPS gratuit (par exemple GitHub Pages).
+2. Ouvre l'adresse du site dans Safari.
+3. Bouton Partager > Sur l'écran d'accueil.
+4. Ouvre FITPERSO depuis l'icône.
+
+Les données sont stockées dans le navigateur de l'appareil. Exporte régulièrement une sauvegarde depuis Profil.
+La recherche code-barres nécessite Internet et utilise Open Food Facts.
+La cible calorique est une estimation, à ajuster selon l'évolution réelle et le ressenti.

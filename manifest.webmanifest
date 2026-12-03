@@ -1,0 +1,10 @@
+{
+  "name": "FITPERSO — Mon coach fitness",
+  "short_name": "FITPERSO",
+  "lang": "fr",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b100d",
+  "theme_color": "#101512",
+  "icons": []
+}

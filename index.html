@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101512">
+<link rel="manifest" href="manifest.webmanifest">
+<title>FITPERSO — Mon coach</title>
+<style>
+:root{--bg:#0b100d;--panel:#141c17;--panel2:#1b261f;--line:#29372e;--txt:#f2f7f3;--muted:#9aaba0;--green:#73e6a1;--green2:#2eaa68;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:86px}
+header{padding:24px 18px 16px;background:linear-gradient(140deg,#17271d,#0b100d 72%);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{font-size:12px;letter-spacing:3px;color:var(--green);font-weight:800}.headrow{display:flex;justify-content:space-between;align-items:center;margin-top:8px}h1{font-size:25px;margin:0}h2{font-size:19px;margin:8px 0 14px}h3{font-size:15px;margin:0 0 8px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
+main{padding:16px;max-width:760px;margin:auto}.tab{display:none}.tab.active{display:block}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:10;background:#111914;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 3px calc(9px + env(safe-area-inset-bottom))}
+nav button{background:none;border:0;color:var(--muted);font-size:10px;padding:4px 2px;display:flex;flex-direction:column;gap:4px;align-items:center}nav button b{font-size:19px;font-weight:500}nav button.active{color:var(--green)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{background:var(--panel2);border-radius:13px;padding:13px}.metric strong{display:block;font-size:23px;margin-top:5px}.green{color:var(--green)}
+button,.btn{border:0;border-radius:11px;padding:12px 14px;background:var(--green);color:#07130b;font-weight:750;font-size:14px;cursor:pointer}
+button.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--txt)}button.danger{background:#4b2222;color:#ffdada}
+input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0d140f;color:var(--txt);font-size:15px;margin:5px 0 12px}
+label{font-size:12px;color:var(--muted)}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.exercise{border-top:1px solid var(--line);padding:12px 0}.exercise:first-child{border-top:0}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:5px 9px;color:var(--green);font-size:11px}
+.progress{height:8px;background:#26332a;border-radius:99px;overflow:hidden;margin:8px 0}.progress span{display:block;height:100%;background:var(--green);width:0}
+.listitem{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.listitem:last-child{border:0}
+canvas{width:100%;height:180px;background:#0d140f;border-radius:12px}
+#toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:var(--green);color:#07130b;padding:10px 16px;border-radius:99px;display:none;z-index:30;font-weight:700}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+<header><div class="brand">FITPERSO / TON ESPACE PRIVÉ</div><div class="headrow"><div><h1>On progresse. 💪</h1><div class="small">Recomposition corporelle · 6 séances / semaine</div></div><span class="pill">INTERMÉDIAIRE</span></div></header>
+<main>
+<section id="home" class="tab active">
+<h2>Tableau de bord</h2>
+<div class="grid">
+ <div class="metric"><span class="small">Poids actuel</span><strong id="dashWeight">— kg</strong><span class="small">Dernière mesure</span></div>
+ <div class="metric"><span class="small">Séances enregistrées</span><strong id="dashSessions">0</strong><span class="small">Au total</span></div>
+ <div class="metric"><span class="small">Calories cible</span><strong id="dashCalories">À calculer</strong><span class="small">kcal / jour</span></div>
+ <div class="metric"><span class="small">Protéines cible</span><strong id="dashProtein">— g</strong><span class="small">par jour</span></div>
+</div>
+<div class="card"><h3>Ta semaine</h3><div id="weekSummary" class="muted small">Aucune séance enregistrée cette semaine.</div><div class="progress"><span id="weekBar"></span></div></div>
+<div class="card"><h3>Raccourcis</h3><div class="row"><button onclick="showTab('workout')">＋ Démarrer séance</button><button class="secondary" onclick="showTab('nutrition')">＋ Ajouter repas</button></div></div>
+<div class="card"><h3>Ton programme de départ</h3><div class="small muted">Base de 6 jours à personnaliser selon ta récupération et tes préférences.</div><div id="program"></div></div>
+</section>
+<section id="workout" class="tab">
+<h2>Entraînement</h2>
+<div class="card">
+<label>Nom de la séance</label><input id="sessionName" value="Haut du corps A" placeholder="Ex. Jambes / Push / Pull">
+<label>Type</label><select id="sessionType"><option>Musculation</option><option>Cardio</option><option>Superset</option><option>Mixte</option></select>
+<div id="exerciseList"></div>
+<div class="row"><button class="secondary" onclick="addExercise()">＋ Exercice</button><button onclick="saveSession()">Enregistrer la séance</button></div>
+</div>
+<div class="card"><h3>Historique & performances</h3><div id="history" class="muted small">Tes séances apparaîtront ici.</div></div>
+</section>
+<section id="progress" class="tab">
+<h2>Progression</h2>
+<div class="card"><h3>Évolution du poids</h3><canvas id="weightChart" width="650" height="220"></canvas><div id="weightHistory" class="small muted"></div></div>
+<div class="card"><h3>Ajouter un bilan</h3>
+<label>Date</label><input id="measureDate" type="date">
+<div class="row"><div><label>Poids (kg)</label><input id="measureWeight" type="number" step=".1" placeholder="Ex. 72.5"></div><div><label>Tour de taille (cm)</label><input id="measureWaist" type="number" step=".1" placeholder="Ex. 82"></div></div>
+<div class="row"><div><label>Poitrine (cm)</label><input id="measureChest" type="number" step=".1"></div><div><label>Bras (cm)</label><input id="measureArm" type="number" step=".1"></div></div>
+<div class="row"><div><label>Hanches (cm)</label><input id="measureHip" type="number" step=".1"></div><div><label>Cuisse (cm)</label><input id="measureThigh" type="number" step=".1"></div></div>
+<label>Notes</label><textarea id="measureNotes" rows="2" placeholder="Énergie, ressenti, évolution…"></textarea>
+<button onclick="saveMeasure()">Enregistrer le bilan</button></div>
+<div class="card"><h3>Photos avant / après</h3><div class="small muted">Les photos restent sur cet appareil. Pour protéger ta vie privée, elles ne sont pas envoyées sur un serveur.</div><label>Ajouter une photo</label><input id="progressPhoto" type="file" accept="image/*" capture="environment"><div id="photos" class="small"></div></div>
+</section>
+<section id="nutrition" class="tab">
+<h2>Nutrition & macros</h2>
+<div class="card"><h3>Calcul de tes besoins</h3><div class="small muted">Estimation initiale avec Mifflin-St Jeor. Renseigne tes données pour obtenir une cible personnalisée.</div>
+<div class="row"><div><label>Sexe utilisé pour le calcul</label><select id="sex"><option value="f">Femme</option><option value="m">Homme</option></select></div><div><label>Âge</label><input id="age" type="number" placeholder="Ex. 28"></div></div>
+<div class="row"><div><label>Taille (cm)</label><input id="height" type="number" placeholder="Ex. 175"></div><div><label>Poids (kg)</label><input id="calcWeight" type="number" step=".1" placeholder="Ex. 72"></div></div>
+<label>Activité quotidienne (hors sport)</label><select id="activity"><option value="1.2">Plutôt sédentaire</option><option value="1.375">Légèrement actif</option><option value="1.55" selected>Modérément actif</option><option value="1.725">Très actif</option></select>
+<button onclick="calculateCalories()">Calculer mes besoins</button><div id="calorieResult" class="small green"></div></div>
+<div class="grid"><div class="metric"><span class="small">Calories consommées</span><strong id="eaten">0</strong></div><div class="metric"><span class="small">Objectif</span><strong id="calGoal">—</strong></div><div class="metric"><span class="small">Protéines</span><strong id="pEaten">0 g</strong></div><div class="metric"><span class="small">Restant</span><strong id="remaining">—</strong></div></div>
+<div class="card"><h3>Ajouter un aliment</h3><label>Recherche / nom de l'aliment</label><input id="foodName" placeholder="Ex. yaourt grec, banane…">
+<div class="row"><div><label>Calories (kcal)</label><input id="foodKcal" type="number" placeholder="0"></div><div><label>Protéines (g)</label><input id="foodProtein" type="number" step=".1" placeholder="0"></div></div>
+<div class="row"><div><label>Glucides (g)</label><input id="foodCarbs" type="number" step=".1" placeholder="0"></div><div><label>Lipides (g)</label><input id="foodFat" type="number" step=".1" placeholder="0"></div></div>
+<button onclick="addFood()">Ajouter au journal</button>
+<div class="listitem"><div><label>Code-barres EAN</label><input id="barcode" inputmode="numeric" placeholder="Ex. 3017620422003"></div><button class="secondary" style="align-self:end;margin-bottom:12px" onclick="lookupBarcode()">Scanner / rechercher</button></div><div id="barcodeResult" class="small muted">Recherche via Open Food Facts. La caméra dépend du navigateur et de l'appareil.</div>
+</div>
+<div class="card"><h3>Journal du jour</h3><div id="foodLog" class="small muted">Aucun aliment ajouté aujourd'hui.</div></div>
+</section>
+<section id="settings" class="tab">
+<h2>Réglages & données</h2><div class="card"><h3>Ton profil</h3><p class="small muted">Profil de départ : recomposition corporelle, niveau intermédiaire, 6 entraînements par semaine.</p><label>Prénom ou pseudo (facultatif)</label><input id="nickname" placeholder="Ton pseudo"><button onclick="saveProfile()">Enregistrer</button></div>
+<div class="card"><h3>Sauvegarde</h3><p class="small muted">Tes données sont stockées localement dans ce navigateur. Exporte régulièrement une sauvegarde.</p><div class="row"><button onclick="exportData()">Exporter mes données</button><button class="secondary" onclick="document.getElementById('importFile').click()">Importer</button></div><input id="importFile" type="file" accept="application/json" hidden onchange="importData(event)"></div>
+<div class="card"><h3>Confidentialité</h3><p class="small muted">Aucun compte requis. Les séances, repas et bilans restent dans le stockage local du navigateur. La recherche de code-barres interroge Open Food Facts et nécessite Internet.</p><button class="danger" onclick="resetData()">Effacer toutes mes données</button></div>
+</section>
+</main>
+<nav>
+<button class="active" data-tab="home" onclick="showTab('home')"><b>⌂</b>Accueil</button>
+<button data-tab="workout" onclick="showTab('workout')"><b>▣</b>Séances</button>
+<button data-tab="progress" onclick="showTab('progress')"><b>↗</b>Progrès</button>
+<button data-tab="nutrition" onclick="showTab('nutrition')"><b>◉</b>Nutrition</button>
+<button data-tab="settings" onclick="showTab('settings')"><b>⚙</b>Profil</button>
+</nav>
+<script>
+const KEY='fitperso_v1';
+let data=JSON.parse(localStorage.getItem(KEY)||'{"sessions":[],"measures":[],"foods":[],"photos":[],"calories":null,"protein":null,"profile":{}}');
+let exCount=0;
+const $=id=>document.getElementById(id);
+function persist(){localStorage.setItem(KEY,JSON.stringify(data));renderAll()}
+function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',1900)}
+function showTab(id){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='progress')drawChart()}
+const plan=[['Lundi','Haut A — poussée + tirage'],['Mardi','Bas A — quadriceps + ischios'],['Mercredi','Haut B — épaules + bras'],['Jeudi','Cardio modéré + abdos / mobilité'],['Vendredi','Bas B — chaîne postérieure'],['Samedi','Haut C — volume + points faibles'],['Dimanche','Repos / marche légère']];
+function init(){ $('measureDate').value=new Date().toISOString().slice(0,10);$('program').innerHTML=plan.map(p=>`<div class="listitem"><b>${p[0]}</b><span class="small">${p[1]}</span></div>`).join('');addExercise();renderAll()}
+function addExercise(){exCount++;let d=document.createElement('div');d.className='exercise';d.innerHTML=`<div class="row"><div><label>Exercice ${exCount}</label><input class="ex-name" placeholder="Ex. Développé couché"></div><div><label>Format</label><select class="ex-kind"><option>Classique</option><option>Superset A</option><option>Superset B</option><option>Cardio</option></select></div></div><div class="row"><div><label>Séries</label><input class="ex-sets" type="number" value="3"></div><div><label>Répétitions / durée</label><input class="ex-reps" placeholder="8-12 ou 20 min"></div><div><label>Charge (kg)</label><input class="ex-weight" type="number" step=".5" placeholder="0"></div></div><div class="small muted previous"></div>`;$('exerciseList').appendChild(d);d.querySelector('.ex-name').addEventListener('change',()=>{let n=d.querySelector('.ex-name').value.trim();let prev=[...data.sessions].reverse().flatMap(s=>s.exercises||[]).find(e=>e.name.toLowerCase()===n.toLowerCase());d.querySelector('.previous').textContent=prev?`Dernière fois : ${prev.weight||0} kg · ${prev.sets} séries · ${prev.reps}`:'Pas encore d’historique pour cet exercice.'})}
+function saveSession(){let exercises=[...document.querySelectorAll('.exercise')].map(d=>({name:d.querySelector('.ex-name').value.trim(),kind:d.querySelector('.ex-kind').value,sets:d.querySelector('.ex-sets').value,reps:d.querySelector('.ex-reps').value,weight:d.querySelector('.ex-weight').value})).filter(e=>e.name);if(!exercises.length){toast('Ajoute au moins un exercice');return}data.sessions.push({date:new Date().toISOString(),name:$('sessionName').value,type:$('sessionType').value,exercises});persist();toast('Séance enregistrée !');$('exerciseList').innerHTML='';exCount=0;addExercise()}
+function saveMeasure(){let m={date:$('measureDate').value,weight:$('measureWeight').value,waist:$('measureWaist').value,chest:$('measureChest').value,arm:$('measureArm').value,hip:$('measureHip').value,thigh:$('measureThigh').value,notes:$('measureNotes').value};if(!m.weight&&!m.waist&&!m.chest){toast('Renseigne au moins une mesure');return}data.measures.push(m);persist();toast('Bilan enregistré')}
+function calculateCalories(){let age=+$('age').value,h=+$('height').value,w=+$('calcWeight').value;if(!age||!h||!w){toast('Complète âge, taille et poids');return}let bmr=10*w+6.25*h-5*age+($('sex').value==='m'?5:-161),tdee=bmr*+$('activity').value,target=Math.round(tdee);data.calories=target;data.protein=Math.round(w*1.8);data.calcWeight=w;persist();$('calorieResult').textContent=`Maintenance estimée : ${Math.round(tdee)} kcal · Cible de départ : ${target} kcal · Protéines : ${data.protein} g/j. Ajuste selon l’évolution sur 2–3 semaines.`;toast('Objectifs calculés')}
+function addFood(){let name=$('foodName').value.trim();if(!name){toast('Indique un aliment');return}data.foods.push({date:new Date().toISOString().slice(0,10),name,kcal:+$('foodKcal').value||0,protein:+$('foodProtein').value||0,carbs:+$('foodCarbs').value||0,fat:+$('foodFat').value||0});persist();['foodName','foodKcal','foodProtein','foodCarbs','foodFat'].forEach(id=>$(id).value='');toast('Aliment ajouté')}
+async function lookupBarcode(){let code=$('barcode').value.trim();if(!code){toast('Entre un code-barres');return}$('barcodeResult').textContent='Recherche en cours…';try{let r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(code)+'.json');let j=await r.json();if(j.status!==1)throw Error('Produit non trouvé');let p=j.product,n=p.product_name||'Produit sans nom',nut=p.nutriments||{};$('foodName').value=n;$('foodKcal').value=Math.round(nut['energy-kcal_100g']||0);$('foodProtein').value=nut.proteins_100g||0;$('foodCarbs').value=nut.carbohydrates_100g||0;$('foodFat').value=nut.fat_100g||0;$('barcodeResult').textContent=`${n} — valeurs pour 100 g. Vérifie la portion puis ajoute l’aliment.`}catch(e){$('barcodeResult').textContent='Produit introuvable ou connexion indisponible. Tu peux saisir les valeurs manuellement.'}}
+function renderAll(){let last=[...data.measures].reverse().find(m=>m.weight);$('dashWeight').textContent=last?last.weight+' kg':'— kg';$('dashSessions').textContent=data.sessions.length;$('dashCalories').textContent=data.calories||'À calculer';$('dashProtein').textContent=data.protein?data.protein+' g':'— g';$('calGoal').textContent=data.calories||'—';let today=new Date().toISOString().slice(0,10),foods=data.foods.filter(f=>f.date===today),k=foods.reduce((a,f)=>a+f.kcal,0),p=foods.reduce((a,f)=>a+f.protein,0);$('eaten').textContent=k;$('pEaten').textContent=p+' g';$('remaining').textContent=data.calories?Math.max(0,data.calories-k)+' kcal':'—';$('foodLog').innerHTML=foods.length?foods.map(f=>`<div class="listitem"><span>${esc(f.name)}<br><span class="small">${f.protein} g prot. · ${f.carbs} g gluc. · ${f.fat} g lip.</span></span><b>${f.kcal} kcal</b></div>`).join(''):'Aucun aliment ajouté aujourd’hui.';let hist=[...data.sessions].reverse().slice(0,10);$('history').innerHTML=hist.length?hist.map(s=>`<div class="listitem"><span><b>${esc(s.name)}</b><br><span class="small">${new Date(s.date).toLocaleString('fr-FR')} · ${s.type}<br>${s.exercises.map(e=>esc(e.name)+' '+e.weight+'kg × '+e.reps).join(' · ')}</span></span></div>`).join(''):'Tes séances apparaîtront ici.';let wk=data.sessions.filter(s=>Date.now()-new Date(s.date).getTime()<7*864e5).length;$('weekSummary').textContent=`${wk} séance(s) enregistrée(s) sur les 7 derniers jours.`;$('weekBar').style.width=Math.min(100,wk/6*100)+'%';$('weightHistory').textContent=data.measures.length?data.measures.map(m=>`${m.date}: ${m.weight||'—'} kg`).join(' · '):'Ajoute tes bilans pour voir ton évolution.';$('photos').innerHTML=data.photos.map(p=>`<div class="listitem">${esc(p.name)} <span class="small">${p.date}</span></div>`).join('');drawChart()}
+function drawChart(){let c=$('weightChart');if(!c)return;let ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);ctx.strokeStyle='#29372e';ctx.lineWidth=1;for(let i=1;i<5;i++){ctx.beginPath();ctx.moveTo(20,i*h/5);ctx.lineTo(w-15,i*h/5);ctx.stroke()}let pts=data.measures.filter(m=>m.weight).slice(-12);if(!pts.length){ctx.fillStyle='#9aaba0';ctx.font='16px sans-serif';ctx.fillText('Tes mesures apparaîtront ici',20,110);return}let vals=pts.map(p=>+p.weight),min=Math.min(...vals)-1,max=Math.max(...vals)+1;ctx.strokeStyle='#73e6a1';ctx.lineWidth=4;ctx.beginPath();pts.forEach((p,i)=>{let x=25+i*(w-55)/Math.max(1,pts.length-1),y=h-25-(+p.weight-min)/(max-min||1)*(h-55);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();pts.forEach((p,i)=>{let x=25+i*(w-55)/Math.max(1,pts.length-1),y=h-25-(+p.weight-min)/(max-min||1)*(h-55);ctx.fillStyle='#73e6a1';ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fill()})}
+function saveProfile(){data.profile.nickname=$('nickname').value;persist();toast('Profil enregistré')}
+function exportData(){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.href=u;a.download='fitperso-sauvegarde.json';a.click();URL.revokeObjectURL(u)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{data=JSON.parse(r.result);persist();toast('Sauvegarde importée')}catch{toast('Fichier invalide')}};r.readAsText(f)}
+function resetData(){if(confirm('Effacer définitivement toutes les données enregistrées dans ce navigateur ?')){localStorage.removeItem(KEY);data={sessions:[],measures:[],foods:[],photos:[],calories:null,protein:null,profile:{}};persist();toast('Données effacées')}}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('progressPhoto').addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;let reader=new FileReader();reader.onload=()=>{data.photos.push({name:f.name,date:new Date().toLocaleDateString('fr-FR'),data:reader.result});persist();toast('Photo ajoutée')};reader.readAsDataURL(f)});
+if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+init();
+</script>
+</body></html>
